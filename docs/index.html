@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="UptimeProof: consensus over whether a real public endpoint is alive and serving its expected content, on GenLayer. Validators fetch the endpoint themselves and agree on its status and marker.">
+<meta name="theme-color" content="#0f3d3e">
+<link rel="icon" href="logo.png">
+<title>UptimeProof — is the endpoint really up? (GenLayer)</title>
+<style>
+  :root {
+    --paper: #f5efdc; --paper-2: #efe7cf; --card: #fffdf5; --ink: #1f2430; --muted: #585c68;
+    --navy: #0f3d3e; --navy-2: #17575a; --line: #d6ccab; --green: #2e7d32; --red: #b3261e;
+    --amber: #7a5f00; --gold: #c9a227;
+    --s2: .5rem; --s3: .75rem; --s4: 1rem; --s5: 1.5rem; --s6: 2rem;
+    --serif: Georgia, 'Times New Roman', serif;
+    --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--sans); background: var(--paper); color: var(--ink); line-height: 1.55; font-size: 1rem; }
+  a { color: var(--navy); text-underline-offset: 2px; }
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 4px; }
+  h1, h2, h3 { font-family: var(--serif); color: var(--navy); line-height: 1.2; margin: 0; }
+  p { margin: 0; }
+  code, .mono { font-family: var(--mono); font-size: .86em; }
+  .wrap { width: 100%; max-width: 960px; margin: 0 auto; padding: 0 var(--s4); }
+  .skip { position: absolute; left: -999px; top: 0; background: var(--navy); color: #fff; padding: var(--s2) var(--s4); z-index: 10; }
+  .skip:focus { left: var(--s2); top: var(--s2); }
+  .top { border-bottom: 1px solid var(--line); background: var(--paper); }
+  .top .wrap { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); min-height: 3.5rem; }
+  .brand { display: flex; align-items: center; gap: var(--s2); font-family: var(--serif); font-weight: 700; font-size: 1.2rem; color: var(--navy); text-decoration: none; }
+  .brand small { font-family: var(--sans); font-weight: 600; font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: .1rem .5rem; }
+  .wallet { min-height: 2.5rem; padding: .35rem .8rem; font-size: .85rem; max-width: 16rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wallet.on { background: var(--card); color: var(--navy); }
+  .wallet.on::before { content: ""; display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; background: var(--green); margin-right: .4rem; }
+  .hero { padding: var(--s6) 0 var(--s4); }
+  .hero h1 { font-size: 2rem; }
+  .lede { margin-top: var(--s4); font-size: 1.05rem; color: #3a3e4a; max-width: 38rem; }
+  .chip { margin-top: var(--s5); display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--s3) var(--s4); max-width: 38rem; }
+  .chip-label { font-size: .68rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); flex-basis: 100%; }
+  .chip-addr { font-family: var(--mono); font-size: .8rem; overflow-wrap: anywhere; flex: 1 1 14rem; min-width: 0; }
+  .status { margin-top: var(--s4); font-size: .88rem; color: var(--muted); max-width: 38rem; }
+  .status.live { color: var(--green); }
+  .status.fail { color: var(--red); }
+  .banner { margin-top: var(--s4); background: #fff8e1; border: 1.5px solid var(--gold); border-radius: var(--radius); padding: var(--s3) var(--s4); font-size: .9rem; max-width: 38rem; }
+  .banner[hidden] { display: none; }
+  section { padding: var(--s5) 0 var(--s6); }
+  section.alt { background: var(--paper-2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .sec-head { margin-bottom: var(--s4); max-width: 44rem; }
+  .sec-head h2 { font-size: 1.55rem; }
+  .sec-head p { margin-top: var(--s2); color: #3a3e4a; }
+  .btn, button { font: inherit; font-weight: 600; font-size: .92rem; display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); min-height: 2.75rem; padding: .55rem 1rem; border-radius: 8px; border: 1.5px solid var(--navy); background: var(--navy); color: #fff; cursor: pointer; text-decoration: none; }
+  .btn:hover, button:hover { background: var(--navy-2); border-color: var(--navy-2); }
+  .btn.ghost, button.ghost { background: transparent; color: var(--navy); }
+  .btn.ghost:hover, button.ghost:hover { background: var(--navy); color: #fff; }
+  button:disabled { background: #e6dfc8; border-color: var(--line); color: #6d6a5e; cursor: not-allowed; }
+  button.small { min-height: 2.4rem; padding: .3rem .7rem; font-size: .84rem; }
+  .cards { display: grid; gap: var(--s4); }
+  .card { background: var(--card); border: 1.5px solid var(--navy); border-radius: var(--radius); padding: var(--s4); display: flex; flex-direction: column; gap: var(--s3); min-width: 0; box-shadow: 4px 4px 0 rgba(28, 43, 69, .08); }
+  .card h3 { font-size: 1.15rem; overflow-wrap: anywhere; }
+  .card > p { font-size: .93rem; overflow-wrap: anywhere; }
+  .facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s1) var(--s3); margin: 0; font-size: .86rem; }
+  .facts dt { color: var(--muted); }
+  .facts dd { margin: 0; overflow-wrap: anywhere; min-width: 0; }
+  .pill { display: inline-block; flex: none; font-size: .68rem; font-weight: 700; letter-spacing: .08em; border-radius: 999px; padding: .12rem .6rem; border: 1px solid; white-space: nowrap; }
+  .pill.ok { color: var(--green); background: #edf6ee; }
+  .pill.warn { color: var(--amber); background: #fbf3d6; }
+  .pill.bad { color: var(--red); background: #fbeceb; }
+  .pill.mute { color: var(--muted); background: #efece2; }
+  .acts { display: flex; flex-wrap: wrap; gap: var(--s2); }
+  .acts button { flex: 1 1 8.5rem; }
+  .field { display: grid; gap: var(--s1); min-width: 0; }
+  .field label { font-size: .8rem; font-weight: 700; color: var(--navy); }
+  .field small { font-size: .78rem; color: var(--muted); }
+  input { font: inherit; font-size: 1rem; width: 100%; min-width: 0; min-height: 2.75rem; padding: .5rem .65rem; border: 1.5px solid var(--navy); border-radius: 8px; background: #fff; color: var(--ink); }
+  .form-card { display: grid; gap: var(--s4); }
+  .form-error { color: var(--red); font-size: .88rem; font-weight: 600; }
+  .form-error:empty { display: none; }
+  .history { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); }
+  .history li { background: var(--paper-2); border-radius: 8px; padding: var(--s2) var(--s3); font-size: .86rem; display: grid; gap: var(--s1); overflow-wrap: anywhere; }
+  .state { border: 1.5px dashed var(--line); border-radius: var(--radius); padding: var(--s4); color: var(--muted); font-size: .92rem; background: rgba(255, 253, 245, .5); }
+  .state.error { border-color: var(--red); color: #7d1a14; background: #fbeceb; }
+  .plain-list { margin: 0; padding-left: 1.1rem; display: grid; gap: var(--s2); font-size: .93rem; color: #3a3e4a; }
+  .how { display: grid; gap: var(--s3); list-style: none; margin: 0; padding: 0; counter-reset: how; }
+  .how li { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--s4); }
+  .how h3 { font-size: 1.05rem; margin-bottom: var(--s1); }
+  .how h3::before { counter-increment: how; content: counter(how) ". "; color: var(--muted); }
+  .how p { font-size: .93rem; color: #3a3e4a; }
+  footer { background: var(--navy); color: #e9e2cb; padding: var(--s6) 0; font-size: .88rem; }
+  footer a { color: #fff; }
+  .foot-grid { display: grid; gap: var(--s5); }
+  .foot-brand { font-family: var(--serif); font-size: 1.2rem; font-weight: 700; color: #fff; }
+  @media (min-width: 720px) {
+    .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .how { grid-template-columns: repeat(2, 1fr); }
+    .foot-grid { grid-template-columns: 1.4fr 1fr 1fr; }
+  }
+
+  .eyebrow { font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: var(--s3); }
+  .brand img { width: 28px; height: 28px; border-radius: 6px; display: block; }
+  footer h3 { color: #fff; font-size: 1rem; margin-bottom: var(--s2); }
+  footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s1); }
+  .card-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); }
+  .card-head h3 { flex: 1 1 auto; min-width: 0; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="logo.png" alt="" width="28" height="28"><span>UptimeProof</span><small>studionet</small></a>
+    <button type="button" class="wallet" id="wallet-btn" aria-live="polite">Connect wallet</button>
+  </div>
+</header>
+
+<main id="main">
+<div class="hero" id="top">
+  <div class="wrap">
+    <p class="eyebrow">Endpoint uptime proof · GenLayer studionet</p>
+    <h1>Is the endpoint really up? Ask the validators, not the seller.</h1>
+    <p class="lede">Register a real https endpoint plus a short marker its response should contain. Validators fetch it themselves and agree on the HTTP status and the marker, so “up” is a fact on-chain — with the failures recorded too.</p>
+    <div class="chip">
+      <span class="chip-label">Contract · studionet (chain 61999)</span>
+      <span class="chip-addr" id="contract-address">TBD — not deployed yet</span>
+    </div>
+    <p class="status" id="status" role="status">Loading…</p>
+    <p class="banner" id="deploy-note">Not deployed yet. This page reads the contract address from <code>deployment.json</code> next to it; once the contract is deployed and that file is updated, the endpoints below go live. Browsing needs no wallet.</p>
+  </div>
+</div>
+
+<section id="register">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Register an endpoint</h2>
+      <p>Anyone can register a real public https endpoint. Pick a marker that only a healthy response contains — a field name, a currency code, a product word. One endpoint per URL/marker pair.</p>
+    </div>
+    <form class="card form-card" id="register-form" novalidate>
+      <div class="field"><label for="f-url">Endpoint URL</label><input id="f-url" type="url" inputmode="url" placeholder="https://api.example.com/health" autocomplete="off" required><small>Must be an https URL of at most 300 characters. Register the final URL — a redirect answer counts as DOWN.</small></div>
+      <div class="field"><label for="f-label">Label</label><input id="f-label" maxlength="80" placeholder="Example API health" autocomplete="off" required><small>Up to 80 characters, shown next to the endpoint.</small></div>
+      <div class="field"><label for="f-marker">Marker substring</label><input id="f-marker" maxlength="80" placeholder="listings" autocomplete="off" required><small>1–80 characters the response body must contain to count as UP.</small></div>
+      <p class="form-error" id="register-error" role="alert"></p>
+      <button type="submit" id="register-submit">Register endpoint</button>
+    </form>
+  </div>
+</section>
+
+<section class="alt" id="endpoints">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Endpoints</h2>
+      <p>Each endpoint keeps its last 32 probes and its uptime counters. Anyone can ask for a fresh probe — the verdict is derived by the contract from what the validators agreed they saw.</p>
+    </div>
+    <div class="cards" id="endpoint-list"></div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>How it works</h2>
+      <p>Validators judge the endpoint itself, not a status page about it.</p>
+    </div>
+    <ol class="how">
+      <li><h3>Register</h3><p>Anyone registers a real public https endpoint, a label, and the marker substring a healthy response contains.</p></li>
+      <li><h3>Probe</h3><p>Anyone asks for a probe. The leader fetches the endpoint and proposes the status and marker result; every validator fetches it too and accepts only if its own observation matches exactly.</p></li>
+      <li><h3>Verdict</h3><p>2xx with the marker: UP. 2xx without it: DEGRADED. Anything else — error status, redirect, or no answer at all: DOWN. The rule is enforced by the contract, not by the leader's word.</p></li>
+      <li><h3>History</h3><p>Every probe is stored, failures included, with uptime counters — so an uptime percentage comes from the record, not from a claim.</p></li>
+    </ol>
+    <h3 style="margin-top: var(--s5)">What to know before you rely on it</h3>
+    <ul class="plain-list">
+      <li>This runs on GenLayer studionet. GEN here is test currency with no market value.</li>
+      <li>A probe proves the endpoint answered that way at probe time. It says nothing about correctness, speed, honesty, or the minutes between probes.</li>
+      <li>The marker is only as meaningful as the substring chosen. A page that always contains the word proves little; pick a marker a broken response would not have.</li>
+      <li>Register the final URL: an endpoint that answers with a redirect is recorded DOWN, even if a browser would follow it.</li>
+      <li>An endpoint that blocks automated fetches will read DOWN here even if it works in your browser.</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div>
+      <p class="foot-brand">UptimeProof</p>
+      <p>Consensus over whether a real public endpoint is alive and serving its expected marker. The status and the marker are the facts; the verdict follows the rule.</p>
+    </div>
+    <div>
+      <h3>Network</h3>
+      <ul><li>GenLayer studionet</li><li>Chain 61999</li><li>Test currency only</li></ul>
+    </div>
+    <div>
+      <h3>Source</h3>
+      <ul>
+        <li><a href="https://github.com/isnoop4/genlayer-uptimeproof" target="_blank" rel="noopener noreferrer">GitHub repository</a></li>
+        <li><a href="https://github.com/isnoop4/genlayer-uptimeproof/blob/main/contracts/uptimeproof.py" target="_blank" rel="noopener noreferrer">Contract source</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<noscript><p class="wrap">This app needs JavaScript to read the contract.</p></noscript>
+<script type="module">
+// UptimeProof app (GitHub Pages).
+//
+//   No wallet     read-only: the endpoints and their history are read from
+//                 studionet with a throwaway in-memory account.
+//   With a wallet (injected EIP-1193 provider, window.ethereum) the page
+//                 can register an endpoint and ask for a probe. Every
+//                 write is fee-estimated first.
+//   Everything the contract or another user wrote is untrusted: this file
+//   builds DOM with createElement + textContent only, attaches handlers
+//   with addEventListener, and creates links only for https URLs.
+//
+// The contract address comes from deployment.json next to this page,
+// written by deploy/deploy.mjs. Until it holds a real address the page
+// shows the not-deployed note and disables writes.
+let CONTRACT = "";
+const SDK = "https://esm.sh/genlayer-js@2.2.0";
+const RPC_URL = "https://studio.genlayer.com/api";
+const EXPLORER = "https://explorer-studio.genlayer.com";
+const ADDRESS_RE = /^0x[0-9a-fA-F]{40}$/;
+
+const $ = (id) => document.getElementById(id);
+const statusEl = $("status");
+const listEl = $("endpoint-list");
+const deployNote = $("deploy-note");
+
+function h(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined && text !== null) node.textContent = String(text);
+  return node;
+}
+function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+function button(label, className, onClick) {
+  const b = h("button", className, label);
+  b.type = "button";
+  b.addEventListener("click", onClick);
+  return b;
+}
+function extLink(href, label) {
+  let safe = "";
+  try {
+    const u = new URL(href);
+    if (u.protocol === "https:") safe = u.toString();
+  } catch { /* not a URL */ }
+  if (!safe) return h("span", "", label);
+  const a = h("a", "", label);
+  a.setAttribute("href", safe);
+  a.setAttribute("target", "_blank");
+  a.setAttribute("rel", "noopener noreferrer");
+  return a;
+}
+function setStatus(text, kind) {
+  statusEl.textContent = text;
+  statusEl.className = "status" + (kind ? " " + kind : "");
+}
+function verdictPill(verdict) {
+  const map = { UP: "ok", DEGRADED: "warn", DOWN: "bad" };
+  return h("span", "pill " + (map[verdict] || "mute"), verdict || "never probed");
+}
+function fmtTime(ts) {
+  const n = Number(ts);
+  if (!n) return "—";
+  try { return new Date(n * 1000).toISOString().replace("T", " ").replace(/\.\d+Z$/, " UTC"); }
+  catch { return String(ts); }
+}
+function fmtUptime(e) {
+  const probes = Number(e.probe_count || 0);
+  if (!probes) return "no probes yet";
+  return (Number(e.uptime_bps || 0) / 100).toFixed(2) + "% up (" + e.up_count + "/" + probes + " probes)";
+}
+
+let sdk = null;
+let reader = null;
+let wallet = null; // { address }
+let busy = false;
+
+async function loadSdk() {
+  if (!sdk) sdk = await import(SDK);
+  return sdk;
+}
+async function getReader() {
+  if (reader) return reader;
+  const s = await loadSdk();
+  reader = s.createClient({
+    chain: s.studionet, endpoint: RPC_URL,
+    account: s.createAccount(s.generatePrivateKey()),
+  });
+  return reader;
+}
+async function readView(fn, args) {
+  const client = await getReader();
+  return client.readContract({ address: CONTRACT, functionName: fn, args: args || [] });
+}
+async function readJson(fn, args) {
+  const raw = await readView(fn, args);
+  return raw ? JSON.parse(raw) : null;
+}
+
+async function connectWallet() {
+  if (!window.ethereum) { setStatus("No wallet found in this browser. Browsing the endpoints needs no wallet.", "fail"); return; }
+  await loadSdk();
+  const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+  const address = accounts && accounts[0];
+  if (!ADDRESS_RE.test(address || "")) { setStatus("The wallet did not return an address.", "fail"); return; }
+  const chainId = await window.ethereum.request({ method: "eth_chainId" });
+  if (chainId !== "0xf3cf") { // 61999
+    try {
+      await window.ethereum.request({
+        method: "wallet_switchEthereumChain", params: [{ chainId: "0xf3cf" }],
+      });
+    } catch (e) {
+      setStatus("Switch your wallet to GenLayer studionet (chain 61999) to send transactions.", "fail");
+      return;
+    }
+  }
+  wallet = { address };
+  const btn = $("wallet-btn");
+  btn.textContent = address.slice(0, 6) + "…" + address.slice(-4);
+  btn.classList.add("on");
+  setStatus("Wallet connected: " + address, "live");
+  await refresh();
+}
+
+async function sendWrite(fn, args) {
+  const s = await loadSdk();
+  const client = s.createClient({
+    chain: s.studionet, endpoint: RPC_URL,
+    account: s.createAccount(window.ethereum),
+  });
+  const request = { address: CONTRACT, functionName: fn, args, value: 0n };
+  let est;
+  try {
+    est = await client.estimateTransactionFeesForWrite(request);
+  } catch {
+    est = await client.estimateTransactionFees();
+  }
+  const fees = { distribution: est.distribution, feeValue: est.feeValue };
+  if (est.messageAllocations) fees.messageAllocations = est.messageAllocations;
+  return client.writeContract({ ...request, fees });
+}
+
+function renderEndpoints(endpoints) {
+  clear(listEl);
+  if (!endpoints || endpoints.length === 0) {
+    listEl.appendChild(h("p", "state", "No endpoints yet. Register the first one above."));
+    return;
+  }
+  for (const e of endpoints) {
+    const card = h("div", "card");
+    const head = h("div", "card-head");
+    head.appendChild(h("h3", "", e.label || ("Endpoint #" + e.id)));
+    head.appendChild(verdictPill(e.latest_verdict));
+    card.appendChild(head);
+    card.appendChild(extLink(e.url, e.url));
+    const facts = h("dl", "facts");
+    const add = (k, v) => { facts.appendChild(h("dt", "", k)); facts.appendChild(h("dd", "", v)); };
+    add("Endpoint", "#" + e.id);
+    add("Marker", JSON.stringify(e.marker));
+    add("Uptime", fmtUptime(e));
+    add("Last probe", e.probe_count ? fmtTime(e.latest_probe_at) + " · HTTP " + e.latest_status + " · marker " + (Number(e.latest_marker) === 1 ? "found" : "missing") : "never");
+    add("Degraded / down", String(e.degraded_count ?? 0) + " / " + String(e.down_count ?? 0));
+    add("Registered", fmtTime(e.created_at));
+    card.appendChild(facts);
+    const acts = h("div", "acts");
+    acts.appendChild(button("Probe now", "small", () => onProbe(e.id)));
+    acts.appendChild(button("Show history", "ghost small", () => onHistory(card, e.id)));
+    card.appendChild(acts);
+    listEl.appendChild(card);
+  }
+}
+
+async function onHistory(card, id) {
+  if (busy) return;
+  busy = true;
+  try {
+    const hist = await readJson("get_history", [id, 10]);
+    const old = card.querySelector(".history");
+    if (old) old.remove();
+    const ul = h("ul", "history");
+    if (!hist || hist.length === 0) {
+      ul.appendChild(h("li", "", "No probes yet."));
+    } else {
+      for (const p of hist) {
+        const li = h("li", "");
+        li.appendChild(h("div", "", "#" + p.probe_no + " · " + p.verdict + " · " + fmtTime(p.probed_at)));
+        li.appendChild(h("div", "mono", Number(p.ok) === 1
+          ? "HTTP " + p.status + " · marker " + (Number(p.marker) === 1 ? "found" : "missing")
+          : "no answer (fetch failed)"));
+        ul.appendChild(li);
+      }
+    }
+    card.appendChild(ul);
+  } catch (e) {
+    setStatus("Could not read the history: " + (e && e.message ? e.message : e), "fail");
+  } finally {
+    busy = false;
+  }
+}
+
+async function onProbe(id) {
+  if (!CONTRACT) { setStatus("Contract not deployed yet — probing opens after deploy.", "fail"); return; }
+  if (!wallet) { setStatus("Connect a wallet to request a probe.", "fail"); return; }
+  if (busy) return;
+  busy = true;
+  setStatus("Sending the probe for endpoint #" + id + "…");
+  try {
+    const hash = await sendWrite("probe", [id]);
+    setStatus("Probe sent: " + hash + ". The verdict appears once validators agree on what they saw.", "live");
+    await refresh();
+  } catch (e) {
+    setStatus("The probe failed: " + (e && e.message ? e.message : e), "fail");
+  } finally {
+    busy = false;
+  }
+}
+
+async function refresh() {
+  if (!CONTRACT) {
+    setStatus("Contract not deployed yet — the endpoints will appear here after deploy.");
+    clear(listEl);
+    listEl.appendChild(h("p", "state", "Nothing to show yet: deploy the contract first (see README). The seed endpoints will be a paid-API gateway catalogue, a USD/IDR rate API and the GitHub status API."));
+    return;
+  }
+  deployNote.hidden = true;
+  setStatus("Reading endpoints…");
+  try {
+    const endpoints = await readJson("list_endpoints", []);
+    renderEndpoints(endpoints);
+    setStatus(endpoints.length + " endpoint" + (endpoints.length === 1 ? "" : "s") + " on studionet.", "live");
+  } catch (e) {
+    setStatus("Could not read the contract: " + (e && e.message ? e.message : e), "fail");
+    clear(listEl);
+    listEl.appendChild(h("p", "state error", "Live read failed. Check the contract address and try again."));
+  }
+}
+
+async function loadDeployment() {
+  try {
+    const r = await fetch("deployment.json", { cache: "no-store" });
+    if (r.ok) {
+      const d = await r.json();
+      if (ADDRESS_RE.test(d.contractAddress || "")) CONTRACT = d.contractAddress;
+    }
+  } catch { /* no deployment record: stay in not-deployed mode */ }
+  if (CONTRACT) {
+    const a = h("a", "chip-addr", CONTRACT);
+    a.setAttribute("href", EXPLORER + "/address/" + CONTRACT);
+    a.setAttribute("target", "_blank");
+    a.setAttribute("rel", "noopener noreferrer");
+    $("contract-address").replaceWith(a);
+  }
+  await refresh();
+}
+
+$("wallet-btn").addEventListener("click", () => { connectWallet().catch((e) => setStatus("Wallet connection failed: " + (e && e.message ? e.message : e), "fail")); });
+$("register-form").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const err = $("register-error");
+  err.textContent = "";
+  const url = $("f-url").value.trim();
+  const label = $("f-label").value.trim();
+  const marker = $("f-marker").value.trim();
+  if (!url.startsWith("https://") || url.length > 300 || /\s/.test(url)) {
+    err.textContent = "Enter an https URL of at most 300 characters with no spaces.";
+    return;
+  }
+  if (label.length < 1 || label.length > 80) {
+    err.textContent = "Enter a label of 1–80 characters.";
+    return;
+  }
+  if (marker.length < 1 || marker.length > 80) {
+    err.textContent = "Enter a marker substring of 1–80 characters.";
+    return;
+  }
+  if (!CONTRACT) { err.textContent = "Contract not deployed yet — registering opens after deploy."; return; }
+  if (!wallet) { err.textContent = "Connect a wallet first — registering an endpoint is an on-chain write."; return; }
+  if (busy) return;
+  busy = true;
+  setStatus("Registering the endpoint…");
+  try {
+    const hash = await sendWrite("register_endpoint", [url, label, marker]);
+    setStatus("Endpoint registered: " + hash, "live");
+    $("f-url").value = "";
+    $("f-label").value = "";
+    $("f-marker").value = "";
+    await refresh();
+  } catch (e) {
+    err.textContent = "Registration failed: " + (e && e.message ? e.message : e);
+    setStatus("Registration failed.", "fail");
+  } finally {
+    busy = false;
+  }
+});
+
+loadDeployment();
+</script>
+</body>
+</html>

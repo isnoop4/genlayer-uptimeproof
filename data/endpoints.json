@@ -1,0 +1,20 @@
+[
+  {
+    "url": "https://gen402-gateway.gen402-irfan.workers.dev/listings",
+    "label": "Gen402 gateway listings",
+    "marker": "listings",
+    "expected": "UP"
+  },
+  {
+    "url": "https://api.frankfurter.dev/v1/latest?from=USD&to=IDR",
+    "label": "Frankfurter USD/IDR rate",
+    "marker": "IDR",
+    "expected": "UP"
+  },
+  {
+    "url": "https://www.githubstatus.com/api/v2/status.json",
+    "label": "GitHub status API",
+    "marker": "status",
+    "expected": "UP"
+  }
+]

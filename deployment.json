@@ -1,0 +1,8 @@
+{
+  "network": "studionet",
+  "chainId": 61999,
+  "rpc": "https://studio.genlayer.com/api",
+  "deployer": "0xfD7d408f5Cc0A4d507bDc41c48B4A00A8C9Fc399",
+  "contractAddress": "TBD",
+  "note": "Not deployed yet. node deploy/deploy.mjs overwrites this file (and docs/deployment.json, which the page reads) with the deployed address and tx hashes."
+}

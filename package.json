@@ -1,0 +1,19 @@
+{
+  "name": "uptimeproof",
+  "version": "1.0.0",
+  "description": "UptimeProof - consensus over whether a real public endpoint is alive and serving its expected marker, on GenLayer",
+  "type": "module",
+  "license": "MIT",
+  "author": "",
+  "keywords": [],
+  "scripts": {
+    "deploy": "node deploy/deploy.mjs",
+    "lint": ".venv/bin/genvm-lint check contracts/uptimeproof.py",
+    "live-check": "node deploy/live-check.mjs",
+    "test": ".venv/bin/python -m pytest tests/ -v",
+    "test:logic": "python3 tests/test_logic.py"
+  },
+  "dependencies": {
+    "genlayer-js": "^2.2.0"
+  }
+}
