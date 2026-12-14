@@ -12,7 +12,7 @@ anything. The first users in mind are paid-API sellers and buyers, who
 want a shared, checkable answer to “is this endpoint actually serving?”
 before money moves, instead of the seller's own status page.
 
-- Contract: **TBD** — not deployed yet. `deploy/deploy.mjs` writes the
+- Contract: [0x96b9833701Ee4711BafeB98B666b031C4de36824](https://explorer-studio.genlayer.com/address/0x96b9833701Ee4711BafeB98B666b031C4de36824) on studionet. `deploy/deploy.mjs` writes the
   address to `deployment.json` and `docs/deployment.json` (the page reads
   the docs copy); replace this line with the deployed address and explorer
   link after deploy.

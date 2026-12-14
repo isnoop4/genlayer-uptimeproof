@@ -3,6 +3,36 @@
   "chainId": 61999,
   "rpc": "https://studio.genlayer.com/api",
   "deployer": "0xfD7d408f5Cc0A4d507bDc41c48B4A00A8C9Fc399",
-  "contractAddress": "TBD",
-  "note": "Not deployed yet. node deploy/deploy.mjs overwrites this file (and docs/deployment.json, which the page reads) with the deployed address and tx hashes."
+  "contractAddress": "0x96b9833701Ee4711BafeB98B666b031C4de36824",
+  "note": "Not deployed yet. node deploy/deploy.mjs overwrites this file (and docs/deployment.json, which the page reads) with the deployed address and tx hashes.",
+  "endpoints": [
+    {
+      "url": "https://gen402-gateway.gen402-irfan.workers.dev/listings",
+      "label": "Gen402 gateway listings",
+      "marker": "listings",
+      "expected": "UP",
+      "id": 1,
+      "tx": null
+    },
+    {
+      "url": "https://api.frankfurter.dev/v1/latest?from=USD&to=IDR",
+      "label": "Frankfurter USD/IDR rate",
+      "marker": "IDR",
+      "expected": "UP",
+      "id": 2,
+      "tx": null
+    },
+    {
+      "url": "https://www.githubstatus.com/api/v2/status.json",
+      "label": "GitHub status API",
+      "marker": "status",
+      "expected": "UP",
+      "tx": "0x5ff3aa2c44df86cf4e35e5e9f73d4e1dbb1f68f7d0d371ca4c6ca4f344edf6af",
+      "status": "FINALIZED / MAJORITY_AGREE / FINISHED_WITH_RETURN",
+      "id": 3
+    }
+  ],
+  "deployTx": "0xdcb8f147fa8e89b562d9f158cc466929ff61b787a0f34fc680a2c798e2c69379",
+  "deployStatus": "FINALIZED / MAJORITY_AGREE / FINISHED_WITH_RETURN",
+  "explorer": "https://explorer-studio.genlayer.com/address/0x96b9833701Ee4711BafeB98B666b031C4de36824"
 }

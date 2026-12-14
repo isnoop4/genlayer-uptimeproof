@@ -1,0 +1,304 @@
+{
+  "network": "studionet",
+  "chainId": 61999,
+  "version": "uptimeproof-1",
+  "contract": "0x96b9833701Ee4711BafeB98B666b031C4de36824",
+  "explorer": "https://explorer-studio.genlayer.com",
+  "startedAt": "2026-12-14T02:28:38.764Z",
+  "resumed": false,
+  "accounts": {
+    "checker": "0x30Bf5230835f5C0C4d6a3132E2741853152AAAAB"
+  },
+  "transactions": {
+    "probe seed 1": {
+      "tx": "0xf09ca743f3aeb079e5bdb8ac41cafc0c2e306a5f3e001601c788ac4c8383e167",
+      "status": "FINALIZED",
+      "consensus": "MAJORITY_AGREE",
+      "execution": "FINISHED_WITH_RETURN",
+      "to_address": "0x96b9833701Ee4711BafeB98B666b031C4de36824",
+      "feeSource": "simulated",
+      "simulationRefused": false,
+      "contract": "0x96b9833701Ee4711BafeB98B666b031C4de36824"
+    },
+    "probe seed 2": {
+      "tx": "0xd91181f72e140de9eea4e1e4f5f9a20f792806825ec77e872bb4e27820f587d2",
+      "status": "FINALIZED",
+      "consensus": "MAJORITY_AGREE",
+      "execution": "FINISHED_WITH_RETURN",
+      "to_address": "0x96b9833701Ee4711BafeB98B666b031C4de36824",
+      "feeSource": "simulated",
+      "simulationRefused": false,
+      "contract": "0x96b9833701Ee4711BafeB98B666b031C4de36824"
+    },
+    "probe seed 3": {
+      "tx": "0x73e3bf3cd7e5373922e1e6fabec44978a265ca706310e2aef8c3d6d4192e1bcd",
+      "status": "FINALIZED",
+      "consensus": "MAJORITY_AGREE",
+      "execution": "FINISHED_WITH_RETURN",
+      "to_address": "0x96b9833701Ee4711BafeB98B666b031C4de36824",
+      "feeSource": "simulated",
+      "simulationRefused": false,
+      "contract": "0x96b9833701Ee4711BafeB98B666b031C4de36824"
+    },
+    "register_endpoint invalid — must be refused": {
+      "tx": "0xa7cc29f36505ec53afe296e00fed5a05cd327f05a335669532f48743e88894dc",
+      "status": "FINALIZED",
+      "consensus": "MAJORITY_AGREE",
+      "execution": "FINISHED_WITH_ERROR",
+      "to_address": "0x96b9833701Ee4711BafeB98B666b031C4de36824",
+      "feeSource": "default",
+      "simulationRefused": true,
+      "simulation": "Missing or invalid parameters. Double check you have provided the correct parameters. Details: execution failed Version: viem@2.58.8",
+      "expectRefusal": true,
+      "contract": "0x96b9833701Ee4711BafeB98B666b031C4de36824",
+      "refused": true
+    },
+    "probe #999999 — must be refused": {
+      "tx": "0x19ebd14d62532eb0b6053e3200cded01791c87aaad1a145aa98a682a6ea3da04",
+      "status": "FINALIZED",
+      "consensus": "MAJORITY_AGREE",
+      "execution": "FINISHED_WITH_ERROR",
+      "to_address": "0x96b9833701Ee4711BafeB98B666b031C4de36824",
+      "feeSource": "default",
+      "simulationRefused": true,
+      "simulation": "Missing or invalid parameters. Double check you have provided the correct parameters. Details: execution failed Version: viem@2.58.8",
+      "expectRefusal": true,
+      "contract": "0x96b9833701Ee4711BafeB98B666b031C4de36824",
+      "refused": true
+    }
+  },
+  "checks": [
+    {
+      "name": "seed endpoints are registered",
+      "expect": "every seed from data/endpoints.json has an id on-chain",
+      "contract": "0x96b9833701Ee4711BafeB98B666b031C4de36824",
+      "seedIds": [
+        1,
+        2,
+        3
+      ],
+      "listed": 3,
+      "pass": true
+    },
+    {
+      "name": "probe seed 1: Gen402 gateway listings (https://gen402-gateway.gen402-irfan.workers.dev/listings, marker \"listings\")",
+      "expect": "verdict UP, stored in history with the counters moved by one",
+      "contract": "0x96b9833701Ee4711BafeB98B666b031C4de36824",
+      "id": 1,
+      "seed": {
+        "url": "https://gen402-gateway.gen402-irfan.workers.dev/listings",
+        "label": "Gen402 gateway listings",
+        "marker": "listings",
+        "expected": "UP"
+      },
+      "before": {
+        "id": 1,
+        "url": "https://gen402-gateway.gen402-irfan.workers.dev/listings",
+        "label": "Gen402 gateway listings",
+        "marker": "listings",
+        "created_by": "0xfd7d408f5cc0a4d507bdc41c48b4a00a8c9fc399",
+        "created_at": 1797215061,
+        "latest_verdict": "",
+        "latest_status": 0,
+        "latest_marker": 0,
+        "latest_probe_at": 0,
+        "probe_count": 0,
+        "up_count": 0,
+        "degraded_count": 0,
+        "down_count": 0,
+        "uptime_bps": 0
+      },
+      "after": {
+        "id": 1,
+        "url": "https://gen402-gateway.gen402-irfan.workers.dev/listings",
+        "label": "Gen402 gateway listings",
+        "marker": "listings",
+        "created_by": "0xfd7d408f5cc0a4d507bdc41c48b4a00a8c9fc399",
+        "created_at": 1797215061,
+        "latest_verdict": "UP",
+        "latest_status": 200,
+        "latest_marker": 1,
+        "latest_probe_at": 1797215358,
+        "probe_count": 1,
+        "up_count": 1,
+        "degraded_count": 0,
+        "down_count": 0,
+        "uptime_bps": 10000
+      },
+      "history": [
+        {
+          "endpoint_id": 1,
+          "probe_no": 1,
+          "ok": 1,
+          "status": 200,
+          "marker": 1,
+          "verdict": "UP",
+          "probed_at": 1797215358
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "probe seed 2: Frankfurter USD/IDR rate (https://api.frankfurter.dev/v1/latest?from=USD&to=IDR, marker \"IDR\")",
+      "expect": "verdict UP, stored in history with the counters moved by one",
+      "contract": "0x96b9833701Ee4711BafeB98B666b031C4de36824",
+      "id": 2,
+      "seed": {
+        "url": "https://api.frankfurter.dev/v1/latest?from=USD&to=IDR",
+        "label": "Frankfurter USD/IDR rate",
+        "marker": "IDR",
+        "expected": "UP"
+      },
+      "before": {
+        "id": 2,
+        "url": "https://api.frankfurter.dev/v1/latest?from=USD&to=IDR",
+        "label": "Frankfurter USD/IDR rate",
+        "marker": "IDR",
+        "created_by": "0xfd7d408f5cc0a4d507bdc41c48b4a00a8c9fc399",
+        "created_at": 1797215101,
+        "latest_verdict": "",
+        "latest_status": 0,
+        "latest_marker": 0,
+        "latest_probe_at": 0,
+        "probe_count": 0,
+        "up_count": 0,
+        "degraded_count": 0,
+        "down_count": 0,
+        "uptime_bps": 0
+      },
+      "after": {
+        "id": 2,
+        "url": "https://api.frankfurter.dev/v1/latest?from=USD&to=IDR",
+        "label": "Frankfurter USD/IDR rate",
+        "marker": "IDR",
+        "created_by": "0xfd7d408f5cc0a4d507bdc41c48b4a00a8c9fc399",
+        "created_at": 1797215101,
+        "latest_verdict": "UP",
+        "latest_status": 200,
+        "latest_marker": 1,
+        "latest_probe_at": 1797215419,
+        "probe_count": 1,
+        "up_count": 1,
+        "degraded_count": 0,
+        "down_count": 0,
+        "uptime_bps": 10000
+      },
+      "history": [
+        {
+          "endpoint_id": 2,
+          "probe_no": 1,
+          "ok": 1,
+          "status": 200,
+          "marker": 1,
+          "verdict": "UP",
+          "probed_at": 1797215419
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "probe seed 3: GitHub status API (https://www.githubstatus.com/api/v2/status.json, marker \"status\")",
+      "expect": "verdict UP, stored in history with the counters moved by one",
+      "contract": "0x96b9833701Ee4711BafeB98B666b031C4de36824",
+      "id": 3,
+      "seed": {
+        "url": "https://www.githubstatus.com/api/v2/status.json",
+        "label": "GitHub status API",
+        "marker": "status",
+        "expected": "UP"
+      },
+      "before": {
+        "id": 3,
+        "url": "https://www.githubstatus.com/api/v2/status.json",
+        "label": "GitHub status API",
+        "marker": "status",
+        "created_by": "0xfd7d408f5cc0a4d507bdc41c48b4a00a8c9fc399",
+        "created_at": 1797215249,
+        "latest_verdict": "",
+        "latest_status": 0,
+        "latest_marker": 0,
+        "latest_probe_at": 0,
+        "probe_count": 0,
+        "up_count": 0,
+        "degraded_count": 0,
+        "down_count": 0,
+        "uptime_bps": 0
+      },
+      "after": {
+        "id": 3,
+        "url": "https://www.githubstatus.com/api/v2/status.json",
+        "label": "GitHub status API",
+        "marker": "status",
+        "created_by": "0xfd7d408f5cc0a4d507bdc41c48b4a00a8c9fc399",
+        "created_at": 1797215249,
+        "latest_verdict": "UP",
+        "latest_status": 200,
+        "latest_marker": 1,
+        "latest_probe_at": 1797215488,
+        "probe_count": 1,
+        "up_count": 1,
+        "degraded_count": 0,
+        "down_count": 0,
+        "uptime_bps": 10000
+      },
+      "history": [
+        {
+          "endpoint_id": 3,
+          "probe_no": 1,
+          "ok": 1,
+          "status": 200,
+          "marker": 1,
+          "verdict": "UP",
+          "probed_at": 1797215488
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "registering an http URL is refused on-chain",
+      "expect": "register_endpoint is refused; no new endpoint appears",
+      "contract": "0x96b9833701Ee4711BafeB98B666b031C4de36824",
+      "refusal": {
+        "tx": "0xa7cc29f36505ec53afe296e00fed5a05cd327f05a335669532f48743e88894dc",
+        "status": "FINALIZED",
+        "consensus": "MAJORITY_AGREE",
+        "execution": "FINISHED_WITH_ERROR",
+        "to_address": "0x96b9833701Ee4711BafeB98B666b031C4de36824",
+        "feeSource": "default",
+        "simulationRefused": true,
+        "simulation": "Missing or invalid parameters. Double check you have provided the correct parameters. Details: execution failed Version: viem@2.58.8",
+        "expectRefusal": true,
+        "contract": "0x96b9833701Ee4711BafeB98B666b031C4de36824",
+        "refused": true
+      },
+      "count": {
+        "before": 3,
+        "after": 3
+      },
+      "pass": true
+    },
+    {
+      "name": "probe on an unregistered endpoint id is refused on-chain",
+      "expect": "probe on an unregistered id is refused",
+      "contract": "0x96b9833701Ee4711BafeB98B666b031C4de36824",
+      "refusal": {
+        "tx": "0x19ebd14d62532eb0b6053e3200cded01791c87aaad1a145aa98a682a6ea3da04",
+        "status": "FINALIZED",
+        "consensus": "MAJORITY_AGREE",
+        "execution": "FINISHED_WITH_ERROR",
+        "to_address": "0x96b9833701Ee4711BafeB98B666b031C4de36824",
+        "feeSource": "default",
+        "simulationRefused": true,
+        "simulation": "Missing or invalid parameters. Double check you have provided the correct parameters. Details: execution failed Version: viem@2.58.8",
+        "expectRefusal": true,
+        "contract": "0x96b9833701Ee4711BafeB98B666b031C4de36824",
+        "refused": true
+      },
+      "pass": true
+    }
+  ],
+  "passed": 6,
+  "failed": 0,
+  "finishedAt": "2026-12-14T02:34:27.211Z",
+  "rpcRequests": 80
+}
